@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ADB Bahasa Inggris</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    /* TEMA WARNA: HIJAU (DISESUAIKAN) */
+    --void:#081611;
+    --deep:#0d241b;
+    --panel:#123326;
+    --panel2:#0a1f17;
+    --cyan:#6ee7b7;
+    --steel:#2e7d5c;
+    --steel-dark:#1e543d;
+    --navy:#113f2c;
+    --navy2:#205e43;
+    --amber:#e8a13d;
+    --coral:#ef7b5f;
+    --paper:#f4f8f5;
+    --ink:#172620;
+    --muted:#6b7c75;
+    --muted2:#9caea6;
+    --line:rgba(23,38,32,.14);
+    --lineD:#cbdcd4;
+    --good:#2e7d5c;
+    --bad:#d9534f;
+    --serif:'Iowan Old Style','Palatino Linotype',Georgia,'Times New Roman',serif;
+    --sans:'Segoe UI',system-ui,Arial,sans-serif;
+    --mono:'SFMono-Regular',Consolas,'Courier New',monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;background:var(--void);font-family:var(--sans);color:var(--ink);}
+  #app{
+    width:100%;
+    height:100vh;
+    height:100dvh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(110,231,183,.12), transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(232,161,61,.10), transparent 50%),
+      var(--void);
+  }
+  .frame{
+    position:relative;
+    width:100%;
+    max-width:520px;
+    height:100%;
+    max-height:calc(520px * 9 / 16 * 2.05);
+    background:var(--paper);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    border-radius:18px;
+    box-shadow:0 0 60px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.06), 0 30px 80px rgba(0,0,0,.45);
+  }
+  @media (min-aspect-ratio: 9/16){
+    .frame{ max-height:100vh; }
+  }
+  .screen{
+    background-image:
+      linear-gradient(rgba(23,38,32,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(23,38,32,.05) 1px, transparent 1px);
+    background-size:22px 22px;
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    padding:32px;
+    background:var(--paper);
+    text-align:center;
+  }
+  .hidden{display:none !important;}
+  .brand{
+    font-size:12px; letter-spacing:.32em; color:var(--steel-dark); font-weight:700; text-transform:uppercase;
+  }
+  .brand-title{
+    font-family:var(--serif); font-size:34px; font-weight:700; color:var(--navy); margin:12px 0 4px; letter-spacing:-0.01em;
+  }
+  .brand-sub{ font-size:12.5px; color:var(--muted); margin-bottom:26px; letter-spacing:.01em;}
+  .orbit-wrap{ position:relative; width:96px; height:96px; margin-bottom:22px; }
+  .orbit-wrap .nucleus{
+    position:absolute; top:50%; left:50%; width:12px; height:12px; margin:-6px 0 0 -6px;
+    border-radius:50%; background:var(--amber); box-shadow:0 0 12px rgba(232,161,61,.7);
+  }
+  .orbit{
+    position:absolute; inset:0; border:1.5px solid var(--steel); border-radius:50%; opacity:.55;
+  }
+  .orbit.o2{ transform:rotate(60deg); }
+  .orbit.o3{ transform:rotate(-60deg); }
+  .orbit .electron{
+    position:absolute; width:7px; height:7px; border-radius:50%; background:var(--steel); top:-3.5px; left:50%; margin-left:-3.5px;
+  }
+  .orbit.o1{ animation:spin 4s linear infinite; }
+  .orbit.o2{ animation:spin 5.5s linear infinite reverse; }
+  .orbit.o3{ animation:spin 3.2s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .orbit.o2{ animation:spin2 5.5s linear infinite reverse; }
+  @keyframes spin2{ to{ transform:rotate(420deg); } }
+  .orbit.o3{ animation:spin3 3.2s linear infinite; }
+  @keyframes spin3{ to{ transform:rotate(-300deg); } }
+  .loader-bar{
+    width:70%; max-width:220px; height:6px; background:var(--line); border-radius:4px; overflow:hidden;
+  }
+  .loader-fill{
+    height:100%; width:0%; background:linear-gradient(90deg,var(--steel),var(--amber)); border-radius:4px;
+    animation:load 1.8s ease forwards;
+  }
+  @keyframes load{ to{width:100%;} }
+
+  /* ---------- FORM ---------- */
+  .form-box{ width:100%; }
+  .form-box h2{ font-family:var(--serif); font-size:22px; color:var(--navy); margin:0 0 6px; }
+  .form-box p.desc{ font-size:12.5px; color:var(--muted); margin:0 0 22px; line-height:1.6; }
+  .field{ text-align:left; margin-bottom:16px; }
+  .field label{ display:block; font-size:11.5px; font-weight:700; color:var(--navy2); margin-bottom:6px; text-transform:uppercase; letter-spacing:.06em;}
+  .field input{
+    width:100%; padding:12px 14px; border:1.5px solid var(--lineD); border-radius:8px; font-size:15px; background:#fff; color:var(--ink);
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .field input:focus{ outline:none; border-color:var(--steel); box-shadow:0 0 0 3px rgba(46,125,92,.14); }
+  .err-msg{ font-size:11.5px; color:var(--bad); margin-top:4px; display:none; }
+  .btn{
+    display:inline-block; width:100%; padding:14px; border:none; border-radius:9px;
+    background:var(--navy); color:#fff; font-size:15px; font-weight:700; letter-spacing:.02em;
+    cursor:pointer; margin-top:8px; transition:transform .12s, box-shadow .12s;
+    box-shadow:0 6px 16px rgba(17,63,44,.28);
+  }
+  .btn:active{ transform:scale(.98); }
+  .btn.secondary{ background:transparent; color:var(--navy); border:1.5px solid var(--navy); box-shadow:none; }
+  .btn.amber{ background:var(--amber); color:var(--navy); box-shadow:0 6px 16px rgba(232,161,61,.3); }
+  .info-note{ font-size:11px; color:var(--muted); margin-top:18px; line-height:1.6; border-top:1px dashed var(--lineD); padding-top:14px;}
+
+  /* ---------- TEST HEADER ---------- */
+  .test-wrap{ position:absolute; inset:0; display:none; flex-direction:column; }
+  .test-wrap.active{ display:flex; }
+  .topbar{
+    background:linear-gradient(135deg,var(--navy),var(--steel-dark)); color:#fff; padding:11px 16px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0;
+  }
+  .topbar .tname{ font-size:11px; opacity:.85; }
+  .topbar .tname b{ color:var(--amber); }
+  .timer{
+    font-variant-numeric:tabular-nums; font-size:16px; font-weight:800; background:rgba(255,255,255,.14); padding:5px 12px; border-radius:20px;
+  }
+  .timer.low{ background:var(--bad); animation:pulse 1s infinite; }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.55;} }
+  .progress-outer{ height:5px; background:var(--line); flex-shrink:0; }
+  .progress-inner{ height:100%; background:linear-gradient(90deg,var(--steel),var(--cyan)); transition:width .3s; }
+
+  /* ---------- QUESTION AREA ---------- */
+  .qarea{ flex:1; overflow-y:auto; padding:22px 18px 108px; }
+  .qtag{
+    display:inline-block; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+    color:#fff; background:linear-gradient(135deg,var(--steel),var(--steel-dark)); padding:5px 11px; border-radius:20px; margin-bottom:14px;
+  }
+  .qnum{ font-size:11.5px; color:var(--muted); margin-bottom:6px; font-weight:700; letter-spacing:.03em; }
+  .qtext{ font-size:16.5px; line-height:1.55; color:var(--ink); margin-bottom:16px; font-weight:600; text-align:justify; text-justify:inter-word; }
+  .qtext sup{ font-size:.72em; }
+  .qimg{ width:100%; margin-bottom:16px; background:#fff; border:1px solid var(--lineD); border-radius:10px; padding:10px; }
+  .qimg svg{ width:100%; height:auto; display:block; }
+
+  .option{
+    display:flex; align-items:flex-start; gap:11px; background:#fff; border:1.5px solid var(--lineD);
+    border-radius:11px; padding:13px 14px; margin-bottom:10px; cursor:pointer; transition:.15s;
+  }
+  .option:active{ transform:scale(.99); }
+  .option.selected{ border-color:var(--steel); background:#edf7f4; box-shadow:0 2px 10px rgba(46,125,92,.14); }
+  .option .letter{
+    flex-shrink:0; width:26px; height:26px; border-radius:50%; border:1.5px solid var(--lineD); background:#edf2ef;
+    display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; color:var(--navy);
+    transition:.15s;
+  }
+  .option.selected .letter{ background:var(--steel); border-color:var(--steel); color:#fff; }
+  .option .otext{ font-size:14.5px; line-height:1.45; padding-top:3px; text-align:justify; text-justify:inter-word; }
+  .option .otext sup{ font-size:.72em; }
+
+  .likert-scale{ display:flex; gap:8px; justify-content:space-between; margin-top:10px; }
+  .likert-item{ flex:1; text-align:center; }
+  .likert-circle{
+    width:100%; aspect-ratio:1/1; border-radius:50%; border:1.5px solid var(--lineD); background:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; cursor:pointer; color:var(--navy);
+    transition:.15s;
+  }
+  .likert-circle.selected{ background:var(--steel); border-color:var(--steel); color:#fff; box-shadow:0 2px 10px rgba(46,125,92,.25); }
+  .likert-label{ font-size:9.5px; color:var(--muted); margin-top:6px; line-height:1.3; }
+
+  .navbar{
+    position:absolute; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--lineD);
+    padding:10px 16px; display:flex; gap:10px;
+  }
+  .navbtn{
+    flex:1; padding:13px; border-radius:9px; border:none; font-size:14px; font-weight:700; cursor:pointer; transition:transform .12s;
+  }
+  .navbtn:active{ transform:scale(.98); }
+  .navbtn.prev{ background:#edf2ef; color:var(--navy); }
+  .navbtn.next{ background:var(--navy); color:#fff; }
+  .navbtn:disabled{ opacity:.4; }
+
+  /* ---------- FINISH ---------- */
+  .finish-icon{
+    width:64px; height:64px; border-radius:50%; margin-bottom:16px; background:linear-gradient(135deg,var(--steel),var(--good));
+    display:flex; align-items:center; justify-content:center; color:#fff; font-size:30px; box-shadow:0 8px 24px rgba(46,125,92,.35);
+  }
+  #screenFinish h2{ font-family:var(--serif); font-size:22px; color:var(--navy); }
+  .summary-box{ width:100%; background:#fff; border:1px solid var(--lineD); border-radius:11px; padding:16px; margin:14px 0; text-align:left; font-size:12.5px; color:var(--muted); line-height:2; }
+  .summary-box b{ color:var(--navy); }
+
+  /* ---------- CONFIRM MODAL ---------- */
+  .modal-overlay{
+    position:absolute; inset:0; z-index:50; display:flex; align-items:center; justify-content:center;
+    background:rgba(8,22,17,.55); padding:24px; backdrop-filter:blur(2px);
+  }
+  .modal-box{
+    width:100%; max-width:340px; background:var(--paper); border-radius:14px; padding:24px 22px;
+    box-shadow:0 20px 50px rgba(0,0,0,.4); text-align:center;
+  }
+  .modal-icon{
+    width:52px; height:52px; margin:0 auto 14px; border-radius:50%; background:rgba(232,161,61,.16);
+    display:flex; align-items:center; justify-content:center; font-size:24px; color:var(--amber);
+  }
+  .modal-box h3{ font-family:var(--serif); font-size:18px; color:var(--navy); margin:0 0 8px; }
+  .modal-box p{ font-size:12.5px; color:var(--muted); line-height:1.6; margin:0 0 20px; }
+  .modal-actions{ display:flex; gap:10px; }
+  .modal-actions .btn{ margin-top:0; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="frame">
+
+    <div class="screen" id="screenLoading">
+      <div class="orbit-wrap">
+        <div class="nucleus"></div>
+        <div class="orbit o1"><div class="electron"></div></div>
+        <div class="orbit o2"><div class="electron"></div></div>
+        <div class="orbit o3"><div class="electron"></div></div>
+      </div>
+      <div class="brand">Asesmen Diagnostik</div>
+      <div class="brand-title">ADB English</div>
+      <div class="brand-sub">Fase F2 &middot; Preparing assessment...</div>
+      <div class="loader-bar"><div class="loader-fill"></div></div>
+    </div>
+
+    <div class="screen hidden" id="screenForm">
+      <div class="form-box">
+        <div class="brand">ADB English</div>
+        <h2>Data Peserta</h2>
+        <p class="desc">Asesmen Diagnostik Berjenjang ini terdiri dari 30 soal dengan waktu pengerjaan 45 menit. Isi data berikut sebelum memulai.</p>
+        <div class="field">
+          <label>Nama Lengkap</label>
+          <input type="text" id="inpNama" placeholder="Tulis nama lengkap">
+          <div class="err-msg" id="errNama">Nama wajib diisi.</div>
+        </div>
+        <div class="field">
+          <label>Kelas</label>
+          <input type="text" id="inpKelas" placeholder="Contoh: XI-1">
+          <div class="err-msg" id="errKelas">Kelas wajib diisi.</div>
+        </div>
+        <button class="btn" id="btnStart">Mulai Asesmen</button>
+        <div class="info-note">Setelah waktu habis atau menekan tombol Selesai, jawaban akan otomatis terunduh sebagai file PDF. Pastikan perangkat mengizinkan pengunduhan file.</div>
+      </div>
+    </div>
+
+    <div class="test-wrap" id="testWrap">
+      <div class="topbar">
+        <div class="tname">Peserta: <b id="topName">-</b></div>
+        <div class="timer" id="timerBox">45:00</div>
+      </div>
+      <div class="progress-outer"><div class="progress-inner" id="progressBar"></div></div>
+      <div class="qarea" id="qArea"></div>
+      <div class="navbar">
+        <button class="navbtn prev" id="btnPrev">Sebelumnya</button>
+        <button class="navbtn next" id="btnNext">Berikutnya</button>
+      </div>
+    </div>
+
+    <div class="screen hidden" id="screenFinish">
+      <div class="finish-icon">✓</div>
+      <h2>Asesmen Selesai</h2>
+      <p class="desc">Terima kasih, jawaban kamu telah tersimpan. File hasil akan otomatis terunduh ke perangkatmu.</p>
+      <div class="summary-box">
+        Nama: <b id="sumNama">-</b><br>
+        Kelas: <b id="sumKelas">-</b><br>
+        Soal dijawab: <b id="sumAnswered">0</b> / <b id="sumTotal">0</b><br>
+        Waktu digunakan: <b id="sumTime">-</b>
+      </div>
+      <button class="btn amber" id="btnDownloadAgain">Unduh Ulang PDF Jawaban</button>
+    </div>
+
+    <div class="modal-overlay hidden" id="modalConfirm">
+      <div class="modal-box">
+        <div class="modal-icon">?</div>
+        <h3>Selesaikan Asesmen?</h3>
+        <p>Setelah menekan "Ya, Selesai", jawaban tidak dapat diubah lagi dan file PDF akan otomatis diunduh. Pastikan semua soal sudah dijawab.</p>
+        <div class="modal-actions">
+          <button class="btn secondary" id="btnCancelFinish">Tidak, Kembali</button>
+          <button class="btn" id="btnConfirmFinish">Ya, Selesai</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ================= ASSETS ILUSTRASI (SVG INLINE) ================= */
+const svgTownMap = `<svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="80" height="40" fill="#cbdcd4" stroke="#1e543d"/><text x="20" y="34" font-size="12">Hospital</text><rect x="110" y="10" width="80" height="40" fill="#cbdcd4" stroke="#1e543d"/><text x="125" y="34" font-size="12">Park</text><rect x="210" y="10" width="80" height="40" fill="#cbdcd4" stroke="#1e543d"/><text x="225" y="34" font-size="12">School</text><rect x="10" y="90" width="280" height="40" fill="#edf2ef" stroke="#1e543d"/><text x="110" y="114" font-size="14" font-weight="bold">Main Street</text></svg>`;
+const svgHotel = `<svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="130" height="60" fill="#f4f8f5" stroke="#2e7d5c" stroke-width="2"/><text x="20" y="35" font-size="11" font-weight="bold">Lobby &amp; Cafe</text><rect x="160" y="10" width="130" height="60" fill="#f4f8f5" stroke="#2e7d5c" stroke-width="2"/><text x="170" y="35" font-size="11" font-weight="bold">Swimming Pool</text><rect x="10" y="85" width="280" height="50" fill="#cbdcd4" stroke="#2e7d5c"/><text x="90" y="115" font-size="14" font-weight="bold">Gym &amp; Fitness Center</text></svg>`;
+const svgDirectionMap = `<svg viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg" style="background:#f4f8f5; border:1px solid #cbdcd4;"><line x1="150" y1="10" x2="150" y2="140" stroke="#1e543d" stroke-width="20"/><line x1="10" y1="75" x2="290" y2="75" stroke="#1e543d" stroke-width="20"/><rect x="20" y="15" width="80" height="40" rx="5" fill="#2e7d5c"/><text x="35" y="38" fill="white" font-size="11" font-weight="bold">Library</text><rect x="190" y="15" width="80" height="40" rx="5" fill="#2e7d5c"/><text x="205" y="38" fill="white" font-size="11" font-weight="bold">Bakery</text><rect x="20" y="95" width="80" height="40" rx="5" fill="#2e7d5c"/><text x="35" y="118" fill="white" font-size="11" font-weight="bold">Bank</text><rect x="190" y="95" width="80" height="40" rx="5" fill="#e8a13d"/><text x="205" y="118" fill="black" font-size="11" font-weight="bold">You (Here)</text></svg>`;
+
+let questions = [
+  // ===== 1. Pronouns (2 soal) =====
+  {cat:"Pronouns", type:"mc", text:"My sister bought a new bicycle yesterday. ... rides it to school every morning.", options:["She","He","They","It","Her"]},
+  {cat:"Pronouns", type:"mc", text:"Jack and I are working on an English project together. ... will submit it tomorrow afternoon.", options:["We","They","Us","Our","Them"]},
+
+  // ===== 2. This, that, these, and those (3 soal) =====
+  {cat:"This, that, these, and those", type:"mc", text:"Look at ... birds flying very high over the distant mountains up there!", options:["those","these","this","that","them"]},
+  {cat:"This, that, these, and those", type:"mc", text:"I am holding ... beautiful antique necklace right in my palm right now.", options:["this","that","these","those","it"]},
+  {cat:"This, that, these, and those", type:"mc", text:"Could you please hand me ... books resting over there on the far bookshelf?", options:["those","these","this","that","they"]},
+
+  // ===== 3. Dialogue about buying something (3 soal) =====
+  {cat:"Dialogue about buying something", type:"mc", text:"Shopkeeper: Good morning, can I help you find something?\\nCustomer: Yes, please. I am looking for a comfortable jacket.\\nShopkeeper: Sure! ...\\nCustomer: Medium size, please.", options:["What size do you need?","How much is this jacket?","Where is the fitting room?","Do you want to buy it?","Can I have your receipt?"]},
+  {cat:"Dialogue about buying something", type:"mc", text:"Customer: Excuse me, how much do these fresh red apples cost?\\nCashier: They are $5 per kilogram.\\nCustomer: Great, I will take three kilograms, please.\\nWhat is the customer's intent in this conversation?", options:["Buying apples","Selling fresh fruits","Complaining about prices","Asking for directions","Returning damaged items"]},
+  {cat:"Dialogue about buying something", type:"mc", text:"Buyer: I really like this leather bag, but it is a bit too expensive. Can I get a discount?\\nSeller: Well, I can lower the price by 10 percent for you.\\nBuyer: Perfect! I will take it then.\\nWhere does this dialogue most likely take place?", options:["At a retail shop","At a public library","Inside a city hospital","At a traditional school","At a car auto repair"]},
+
+  // ===== 4. There are/is place in the town (3 soal) =====
+  {cat:"There are/is place in the town", type:"mc", text:"Look closely at the town map below. ... a large public hospital situated next to the central park on the Main Street.", img:svgTownMap, options:["There is","There are","Is there","Are there","There were"]},
+  {cat:"There are/is place in the town", type:"mc", text:"... many traditional grocery stores and modern banks along this primary road.", options:["There are","There is","It is","They are","Is there"]},
+  {cat:"There are/is place in the town", type:"mc", text:"Excuse me, ... a post office near this neighborhood where I can send a letter?", options:["is there","are there","there is","there are","does it"]},
+
+  // ===== 5. There are/is facilitates in a hotel (3 soal) =====
+  {cat:"There are/is facilitates in a hotel", type:"mc", text:"According to the hotel layout below, ... a spacious swimming pool located right next to the main lobby area.", img:svgHotel, options:["there is","there are","is there","are there","it has"]},
+  {cat:"There are/is facilitates in a hotel", type:"mc", text:"Welcome to Grand Palace Hotel! ... two modern conference rooms available on the second floor.", options:["There are","There is","It is","They are","Is there"]},
+  {cat:"There are/is facilitates in a hotel", type:"mc", text:"Guest: Excuse me, ... a fitness center or gym inside this hotel?\\nReceptionist: Yes, sir. It is located on the ground floor.", options:["is there","are there","there is","there are","do you have"]},
+
+  // ===== 6. Descriptive text about hometown (3 soal) =====
+  {cat:"Descriptive text about hometown", type:"mc", text:"Read the text below:\\n\\\"I live in a small coastal town called Mariana. It is famous for its beautiful white sandy beaches and fresh seafood. The air is clean because there are no big factories here.\\\"\\nWhy is the air in Mariana very clean?", options:["Because there are no big factories","Because it has many sandy beaches","Because it is a small village","Because the people catch fish","Because it is far from the sea"]},
+  {cat:"Descriptive text about hometown", type:"mc", text:"What is the main topic of the short descriptive text about Mariana?", options:["Describing the writer's hometown","Explaining how to catch fresh seafood","Advertising a local factory","Reporting about beach pollution","Discussing city traffic management"]},
+  {cat:"Descriptive text about hometown", type:"mc", text:"Based on the descriptive text about Mariana, we can conclude that the town is located near ...", options:["the sea","the high mountains","a big industrial area","a crowded metropolis","a thick tropical forest"]},
+
+  // ===== 7. Asking and giving directions (3 soal) =====
+  {cat:"Asking and giving directions", type:"mc", text:"Based on the map below, if you want to go to the Bakery from your current position, you should ...", img:svgDirectionMap, options:["Go straight ahead and turn right at the intersection","Go straight ahead and turn left at the intersection","Go backward and turn left","Cross the street directly to the West","Stay in your place"]},
+  {cat:"Asking and giving directions", type:"mc", text:"Stranger: Excuse me, how do I get to the nearest bus station?\\nLocal Resident: ... It is just across the street, right next to the bakery.", options:["Walk straight for about two blocks.","I am also a stranger here.","You should buy a ticket first.","No, there is no bus station here.","Why do you want to go there?"]},
+  {cat:"Asking and giving directions", type:"mc", text:"Pedestrian: Excuse me, is the library far from here?\\nLocal: No, it's very close. Just ... and it will be on your left side.", options:["walk along this street","take a taxi to the airport","buy some books online","cross the high mountain","turn back and go home"]},
+
+  // ===== 8. Descriptive text about someone (3 soal) =====
+  {cat:"Descriptive text about someone", type:"mc", text:"Read the text below:\\n\\\"Mr. Robert is my English teacher. He is tall, wears glasses, and always smiles. He is very patient when explaining difficult grammar lessons.\\\"\\nWhat does Mr. Robert look like?", options:["He is tall and wears glasses","He is short and never smiles","He is young and impatient","He is an art teacher","He wears a hat"]},
+  {cat:"Descriptive text about someone", type:"mc", text:"Why do students like Mr. Robert's teaching style?", options:["Because he is very patient","Because he speaks very fast","Because he never explains lessons","Because he is very tall","Because he always wears glasses"]},
+  {cat:"Descriptive text about someone", type:"mc", text:"\\\"He is very patient when explaining...\\\" The underlined word \\\"patient\\\" is closest in meaning to ...", options:["calm","angry","lazy","fast","proud"]},
+
+  // ===== 9. Text about travelling (3 soal) =====
+  {cat:"Text about travelling", type:"mc", text:"Read the text below:\\n\\\"Last summer, my family visited Bali. We went to Sanur Beach to watch the beautiful sunrise. We also bought some unique local souvenirs at the market.\\\"\\nWhen did the writer and family visit Bali?", options:["Last summer","Next holiday","Every year","Two days ago","Tonight"]},
+  {cat:"Text about travelling", type:"mc", text:"What activity did the writer's family do at Sanur Beach?", options:["They watched the beautiful sunrise","They swam with sharks","They played football on the beach","They bought local souvenirs","They built a big hotel"]},
+  {cat:"Text about travelling", type:"mc", text:"Where did the writer's family purchase local souvenirs?", options:["At the market","At the beach","At the airport","At Sanur beach","At the school"]},
+
+  // ===== 10. Minat belajar Bahasa Inggris (2 soal likert) =====
+  {cat:"Minat Belajar Bahasa Inggris", type:"likert", text:"Saya merasa sangat tertarik dan bersemangat ketika mengikuti pelajaran Bahasa Inggris."},
+  {cat:"Minat Belajar Bahasa Inggris", type:"likert", text:"Saya aktif mencari kesempatan untuk belajar Bahasa Inggris secara mandiri (melalui lagu, film, atau artikel online)."},
+
+  // ===== 11. Daya dukung belajar Bahasa Inggris (2 soal likert) =====
+  {cat:"Daya Dukung Belajar Bahasa Inggris", type:"likert", text:"Saya memiliki akses buku, kamus, atau koneksi internet yang memadai untuk mendukung proses belajar Bahasa Inggris."},
+  {cat:"Daya Dukung Belajar Bahasa Inggris", type:"likert", text:"Orang tua atau keluarga di rumah memfasilitasi dan mendukung penuh kebutuhan belajar Bahasa Inggris saya."}
+];
+
+// Pengacakan soal agar dinamis namun proporsional
+questions.forEach((q,i)=>q.origIndex=i+1);
+function shuffleArray(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+questions = shuffleArray(questions);
+
+const likertLabels = ["Sangat Tidak Setuju","Tidak Setuju","Netral","Setuju","Sangat Setuju"];
+const optionLetters = ["A","B","C","D","E"];
+
+/* ================= STATE ================= */
+let studentName = "";
+let studentClass = "";
+let currentIndex = 0;
+let answers = new Array(questions.length).fill(null);
+let totalSeconds = 45*60; // Diubah ke 45 menit
+let timerInterval = null;
+let startTimeStamp = null;
+let finished = false;
+
+/* ================= ELEMENTS ================= */
+const screenLoading = document.getElementById('screenLoading');
+const screenForm = document.getElementById('screenForm');
+const testWrap = document.getElementById('testWrap');
+const screenFinish = document.getElementById('screenFinish');
+const qArea = document.getElementById('qArea');
+const timerBox = document.getElementById('timerBox');
+const progressBar = document.getElementById('progressBar');
+const topName = document.getElementById('topName');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+
+/* ================= LOADING -> FORM ================= */
+setTimeout(()=>{
+  screenLoading.classList.add('hidden');
+  screenForm.classList.remove('hidden');
+},1800);
+
+document.getElementById('btnStart').addEventListener('click', ()=>{
+  const nama = document.getElementById('inpNama').value.trim();
+  const kelas = document.getElementById('inpKelas').value.trim();
+  let ok = true;
+  if(!nama){ document.getElementById('errNama').style.display='block'; ok=false; } else { document.getElementById('errNama').style.display='none'; }
+  if(!kelas){ document.getElementById('errKelas').style.display='block'; ok=false; } else { document.getElementById('errKelas').style.display='none'; }
+  if(!ok) return;
+  studentName = nama;
+  studentClass = kelas;
+  topName.textContent = nama;
+  screenForm.classList.add('hidden');
+  testWrap.classList.add('active');
+  startTimeStamp = Date.now();
+  renderQuestion();
+  startTimer();
+});
+
+/* ================= TIMER ================= */
+function startTimer(){
+  updateTimerDisplay();
+  timerInterval = setInterval(()=>{
+    totalSeconds--;
+    updateTimerDisplay();
+    if(totalSeconds<=0){
+      clearInterval(timerInterval);
+      finishTest(true);
+    }
+  },1000);
+}
+function updateTimerDisplay(){
+  const m = Math.floor(totalSeconds/60);
+  const s = totalSeconds%60;
+  timerBox.textContent = String(m).padStart(2,'0')+":"+String(s).padStart(2,'0');
+  if(totalSeconds<=300){ timerBox.classList.add('low'); } else { timerBox.classList.remove('low'); }
+}
+
+/* ================= FORMAT BARIS BARU ================= */
+function formatMath(str){
+  if(!str) return str;
+  return str.replace(/\\n/g, '<br>');
+}
+
+/* ================= RENDER QUESTION ================= */
+function renderQuestion(){
+  const q = questions[currentIndex];
+  progressBar.style.width = ((currentIndex+1)/questions.length*100)+"%";
+
+  let html = `<div class="qtag">${q.cat}</div>`;
+  html += `<div class="qnum">Soal ${currentIndex+1} dari ${questions.length}</div>`;
+  html += `<div class="qtext">${formatMath(q.text)}</div>`;
+  if(q.img){ html += `<div class="qimg">${q.img}</div>`; }
+
+  if(q.type==="mc"){
+    q.options.forEach((opt,i)=>{
+      const letter = optionLetters[i];
+      const selected = answers[currentIndex]===letter ? "selected" : "";
+      html += `<div class="option ${selected}" data-val="${letter}">
+        <div class="letter">${letter}</div>
+        <div class="otext">${formatMath(opt)}</div>
+      </div>`;
+    });
+  } else if(q.type==="likert"){
+    html += `<div class="likert-scale">`;
+    for(let i=1;i<=5;i++){
+      const selected = answers[currentIndex]===i ? "selected" : "";
+      html += `<div class="likert-item">
+        <div class="likert-circle ${selected}" data-val="${i}">${i}</div>
+        <div class="likert-label">${likertLabels[i-1]}</div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  qArea.innerHTML = html;
+  qArea.scrollTop = 0;
+
+  qArea.querySelectorAll('.option').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      answers[currentIndex] = el.getAttribute('data-val');
+      renderQuestion();
+    });
+  });
+  qArea.querySelectorAll('.likert-circle').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      answers[currentIndex] = parseInt(el.getAttribute('data-val'));
+      renderQuestion();
+    });
+  });
+
+  btnPrev.disabled = currentIndex===0;
+  btnNext.textContent = currentIndex===questions.length-1 ? "Selesai" : "Berikutnya";
+}
+
+btnPrev.addEventListener('click', ()=>{
+  if(currentIndex>0){ currentIndex--; renderQuestion(); }
+});
+const modalConfirm = document.getElementById('modalConfirm');
+const btnCancelFinish = document.getElementById('btnCancelFinish');
+const btnConfirmFinish = document.getElementById('btnConfirmFinish');
+
+btnNext.addEventListener('click', ()=>{
+  if(currentIndex<questions.length-1){
+    currentIndex++;
+    renderQuestion();
+  } else {
+    modalConfirm.classList.remove('hidden');
+  }
+});
+
+btnCancelFinish.addEventListener('click', ()=>{
+  modalConfirm.classList.add('hidden');
+});
+
+btnConfirmFinish.addEventListener('click', ()=>{
+  modalConfirm.classList.add('hidden');
+  finishTest(false);
+});
+
+/* ================= FINISH & DOWNLOAD ================= */
+function finishTest(autoFinish){
+  if(finished) return;
+  finished = true;
+  clearInterval(timerInterval);
+  testWrap.classList.remove('active');
+  screenFinish.classList.remove('hidden');
+
+  const answeredCount = answers.filter(a=>a!==null && a!==undefined).length;
+  const usedSeconds = 45*60 - totalSeconds;
+  const usedMin = Math.floor(usedSeconds/60);
+  const usedSec = usedSeconds%60;
+
+  document.getElementById('sumNama').textContent = studentName;
+  document.getElementById('sumKelas').textContent = studentClass;
+  document.getElementById('sumAnswered').textContent = answeredCount;
+  document.getElementById('sumTotal').textContent = questions.length;
+  document.getElementById('sumTime').textContent = usedMin+" menit "+usedSec+" detik" + (autoFinish? " (waktu habis, dikirim otomatis)":"");
+
+  downloadAnswerFile();
+}
+
+document.getElementById('btnDownloadAgain').addEventListener('click', downloadAnswerFile);
+
+function downloadAnswerFile(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:"pt", format:"a4" });
+
+  const now = new Date();
+  const tanggal = now.toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'});
+  const jam = now.toLocaleTimeString('id-ID');
+
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const marginX = 48;
+  const contentW = pageW - marginX*2;
+  let y = 0;
+
+  // Tema warna hijau untuk struktur PDF
+  const greenDark = [17,63,44];
+  const steelGreen = [46,125,92];
+  const muted = [107,124,117];
+  const ink = [23,38,32];
+  const line = [203,220,212];
+
+  function drawHeader(){
+    doc.setFillColor(greenDark[0],greenDark[1],greenDark[2]);
+    doc.rect(0,0,pageW,64,'F');
+    doc.setTextColor(255,255,255);
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(14);
+    doc.text("LEMBAR JAWABAN — ADB BAHASA INGGRIS", marginX, 30);
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(9.5);
+    doc.setTextColor(232,161,61);
+    doc.text("Asesmen Diagnostik Berjenjang · Fase F2 (Kelas XI)", marginX, 46);
+    y = 90;
+  }
+  function drawFooter(){
+    const pageCount = doc.internal.getNumberOfPages();
+    for(let i=1;i<=pageCount;i++){
+      doc.setPage(i);
+      doc.setDrawColor(line[0],line[1],line[2]);
+      doc.setLineWidth(0.6);
+      doc.line(marginX, pageH-38, pageW-marginX, pageH-38);
+      doc.setFont("helvetica","normal");
+      doc.setFontSize(8.5);
+      doc.setTextColor(muted[0],muted[1],muted[2]);
+      doc.text("Dokumen dibuat otomatis oleh sistem ADB Bahasa Inggris", marginX, pageH-24);
+      doc.text("Hal. "+i+" / "+pageCount, pageW-marginX, pageH-24, {align:"right"});
+    }
+  }
+  function ensureSpace(h){
+    if(y + h > pageH - 55){
+      doc.addPage();
+      drawHeader();
+    }
+  }
+  function sectionTitle(text){
+    ensureSpace(30);
+    doc.setFillColor(steelGreen[0],steelGreen[1],steelGreen[2]);
+    doc.roundedRect(marginX, y-12, contentW, 22, 4, 4, 'F');
+    doc.setTextColor(255,255,255);
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(10.5);
+    doc.text(text.toUpperCase(), marginX+10, y+3);
+    y += 26;
+  }
+
+  drawHeader();
+
+  // Info peserta
+  doc.setTextColor(ink[0],ink[1],ink[2]);
+  doc.setFont("helvetica","normal");
+  doc.setFontSize(10.5);
+  const infoLeft = [
+    ["Nama Peserta", studentName],
+    ["Kelas", studentClass],
+  ];
+  const infoRight = [
+    ["Tanggal", tanggal],
+    ["Waktu Selesai", jam],
+  ];
+  const answeredCount = answers.filter(a=>a!==null && a!==undefined).length;
+  const infoLeft2 = [
+    ["Jumlah Soal", String(questions.length)],
+    ["Soal Dijawab", answeredCount+" / "+questions.length],
+  ];
+
+  function infoRow(label, value, x){
+    doc.setFont("helvetica","bold");
+    doc.setTextColor(greenDark[0],greenDark[1],greenDark[2]);
+    doc.text(label+" :", x, y);
+    doc.setFont("helvetica","normal");
+    doc.setTextColor(ink[0],ink[1],ink[2]);
+    doc.text(String(value), x+95, y);
+  }
+  infoRow(infoLeft[0][0], infoLeft[0][1], marginX);
+  infoRow(infoRight[0][0], infoRight[0][1], marginX+contentW/2);
+  y += 18;
+  infoRow(infoLeft[1][0], infoLeft[1][1], marginX);
+  infoRow(infoRight[1][0], infoRight[1][1], marginX+contentW/2);
+  y += 18;
+  infoRow(infoLeft2[0][0], infoLeft2[0][1], marginX);
+  infoRow(infoLeft2[1][0], infoLeft2[1][1], marginX+contentW/2);
+  y += 28;
+
+  // Daftar Kategori Soal Bahasa Inggris
+  const kategoriUrut = [
+    "Pronouns",
+    "This, that, these, and those",
+    "Dialogue about buying something",
+    "There are/is place in the town",
+    "There are/is facilitates in a hotel",
+    "Descriptive text about hometown",
+    "Asking and giving directions",
+    "Descriptive text about someone",
+    "Text about travelling",
+    "Minat Belajar Bahasa Inggris",
+    "Daya Dukung Belajar Bahasa Inggris"
+  ];
+
+  kategoriUrut.forEach(kat=>{
+    sectionTitle(kat);
+    let no=1;
+    questions.forEach((q,idx)=>{
+      if(q.cat===kat){
+        const jawaban = answers[idx];
+        let jawabText = "Tidak dijawab";
+        if(q.type==="mc" && jawaban){
+          const optIdx = optionLetters.indexOf(jawaban);
+          jawabText = jawaban + ". " + q.options[optIdx];
+        } else if(q.type==="likert" && jawaban){
+          jawabText = jawaban + " - " + likertLabels[jawaban-1];
+        }
+
+        const cleanText = q.text.replace(/\\n/g, " ");
+        const qLines = doc.splitTextToSize(no+". "+cleanText, contentW-4);
+        const aLines = doc.splitTextToSize("Jawaban: "+jawabText, contentW-14);
+        const blockH = qLines.length*13 + aLines.length*12.5 + 12;
+        ensureSpace(blockH);
+
+        doc.setFont("helvetica","bold");
+        doc.setFontSize(10);
+        doc.setTextColor(ink[0],ink[1],ink[2]);
+        doc.text(qLines, marginX, y);
+        y += qLines.length*13 + 3;
+
+        doc.setFont("helvetica","italic");
+        doc.setFontSize(9.5);
+        doc.setTextColor(steelGreen[0],steelGreen[1],steelGreen[2]);
+        doc.text(aLines, marginX+10, y);
+        y += aLines.length*12.5 + 9;
+
+        no++;
+      }
+    });
+    y += 6;
+  });
+
+  drawFooter();
+
+  const safeNama = studentName.replace(/[^a-zA-Z0-9]+/g,"_");
+  const safeKelas = studentClass.replace(/[^a-zA-Z0-9]+/g,"_");
+  doc.save("ADB_English_"+safeNama+"_"+safeKelas+".pdf");
+}
+
+window.addEventListener('beforeunload', function(e){
+  if(!finished){
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+</script>
+</body>
+</html>
